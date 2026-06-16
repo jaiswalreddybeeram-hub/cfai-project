@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Proctored Mock Test | CSE & AIDS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0c14;
+      --surface:   #13131f;
+      --card:      #1a1a2e;
+      --border:    #2a2a45;
+      --accent:    #00d47a;
+      --accent2:   #7c5cfc;
+      --warn:      #ff9f43;
+      --danger:    #ff4757;
+      --info:      #54a0ff;
+      --white:     #f0f0f5;
+      --gray:      #6b7280;
+      --radius:    16px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ─── Animated background ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(124,92,252,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,212,122,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .screen { display: none; position: relative; z-index: 1; }
+    .screen.active { display: flex; }
+
+    /* ═══════════════════════════════════════
+       LANDING / WELCOME SCREEN
+    ═══════════════════════════════════════ */
+    #screen-landing {
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      gap: 2rem;
+    }
+
+    .logo-badge {
+      display: flex; align-items: center; gap: .75rem;
+      background: rgba(0,212,122,.1);
+      border: 1px solid rgba(0,212,122,.25);
+      border-radius: 50px;
+      padding: .5rem 1.25rem;
+      font-size: .8rem; font-weight: 600; letter-spacing: .08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .logo-badge .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.4; transform:scale(.7); }
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      color: var(--gray); font-size: 1rem; text-align: center; max-width: 480px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      width: 100%; max-width: 520px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.25rem; }
+    .form-group label { font-size: .8rem; font-weight: 600; color: var(--gray); letter-spacing: .06em; text-transform: uppercase; }
+    .form-group input, .form-group select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--white);
+      font-family: inherit;
+      font-size: .95rem;
+      padding: .75rem 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent2); }
+    .form-group select option { background: var(--card); }
+
+    .subject-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: .75rem; margin-bottom: 1.5rem;
+    }
+    .subj-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem .75rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all .2s;
+      color: var(--gray);
+    }
+    .subj-btn .icon { font-size: 1.6rem; margin-bottom: .4rem; }
+    .subj-btn .label { font-size: .8rem; font-weight: 600; }
+    .subj-btn:hover { border-color: var(--accent2); color: var(--white); }
+    .subj-btn.selected { border-color: var(--accent); background: rgba(0,212,122,.08); color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent2), #5a3ef5);
+      border: none; border-radius: 12px;
+      color: #fff; font-family: inherit;
+      font-size: 1rem; font-weight: 700;
+      padding: .9rem 2rem;
+      cursor: pointer;
+      transition: all .25s;
+      letter-spacing: .03em;
+      box-shadow: 0 4px 20px rgba(124,92,252,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,92,252,.5); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+    .proctoring-notice {
+      display: flex; align-items: flex-start; gap: .75rem;
+      background: rgba(255,71,87,.07);
+      border: 1px solid rgba(255,71,87,.2);
+      border-radius: 10px; padding: .9rem 1rem;
+      margin-top: 1.25rem;
+      font-size: .82rem; color: #ff8a95; line-height: 1.5;
+    }
+    .proctoring-notice .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ═══════════════════════════════════════
+       EXAM SCREEN
+    ═══════════════════════════════════════ */
+    #screen-exam {
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      gap: 1.5rem;
+    }
+
+    .exam-header {
+      width: 100%; max-width: 780px;
+      display: flex; align-items: center; gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .exam-meta { flex: 1; min-width: 0; }
+    .exam-meta .name { font-size: .85rem; color: var(--gray); }
+    .exam-meta .subject-tag {
+      display: inline-block;
+      background: rgba(124,92,252,.15);
+      border: 1px solid rgba(124,92,252,.3);
+      border-radius: 6px; padding: .2rem .6rem;
+      font-size: .75rem; font-weight: 600; color: var(--accent2);
+      margin-top: .2rem;
+    }
+
+    .timer-box {
+      display: flex; align-items: center; gap: .5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: .5rem 1rem;
+      font-size: 1.1rem; font-weight: 700;
+    }
+    .timer-box .timer-dot { color: var(--accent); font-size: .9rem; }
+    #timer-display { font-variant-numeric: tabular-nums; color: var(--white); }
+    .timer-box.warn #timer-display { color: var(--warn); animation: blink .8s infinite; }
+    .timer-box.danger #timer-display { color: var(--danger); animation: blink .4s infinite; }
+    @keyframes blink { 50% { opacity: .3; } }
+
+    /* Progress */
+    .progress-wrap { width: 100%; max-width: 780px; }
+    .progress-labels {
+      display: flex; justify-content: space-between;
+      font-size: .78rem; color: var(--gray); margin-bottom: .4rem;
+    }
+    .progress-bar-track {
+      background: var(--border);
+      border-radius: 50px; height: 6px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width .4s ease;
+    }
+
+    /* Question card */
+    .question-card {
+      width: 100%; max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem 2.5rem;
+      box-shadow: var(--shadow);
+      animation: slideIn .35s ease;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .q-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .q-num {
+      font-size: .78rem; font-weight: 600;
+      color: var(--gray); letter-spacing: .06em;
+    }
+    .q-tag {
+      font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+      padding: .25rem .65rem; border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .q-tag.cse  { background: rgba(84,160,255,.15); color: var(--info); border: 1px solid rgba(84,160,255,.3); }
+    .q-tag.aids { background: rgba(0,212,122,.12); color: var(--accent); border: 1px solid rgba(0,212,122,.25); }
+
+    .q-text {
+      font-size: 1.2rem; font-weight: 600;
+      line-height: 1.6; color: var(--white);
+      margin-bottom: 2rem;
+    }
+
+    .tf-buttons {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .tf-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px; padding: 1.25rem 1rem;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: .75rem;
+      font-family: inherit; font-size: 1.1rem; font-weight: 700;
+      color: var(--gray);
+    }
+    .tf-btn .tf-icon { font-size: 1.5rem; }
+    .tf-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--white); transform: translateY(-2px); }
+    .tf-btn.true-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,212,122,.07); color: var(--accent); }
+    .tf-btn.false-btn:hover:not(:disabled) { border-color: var(--danger); background: rgba(255,71,87,.07); color: var(--danger); }
+    .tf-btn:disabled { cursor: not-allowed; }
+    .tf-btn.selected-true  { border-color: var(--accent); background: rgba(0,212,122,.12); color: var(--accent); }
+    .tf-btn.selected-false { border-color: var(--danger); background: rgba(255,71,87,.12); color: var(--danger); }
+
+    /* Feedback */
+    .feedback-box {
+      margin-top: 1.25rem; border-radius: 12px; padding: 1rem 1.25rem;
+      font-size: .9rem; line-height: 1.5; display: none;
+      animation: fadeIn .3s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    .feedback-box.correct { background: rgba(0,212,122,.1); border: 1px solid rgba(0,212,122,.3); color: #5effa8; }
+    .feedback-box.wrong   { background: rgba(255,71,87,.1);  border: 1px solid rgba(255,71,87,.3);  color: #ff8a95; }
+    .feedback-icon { font-size: 1.1rem; margin-right: .4rem; }
+
+    .nav-row {
+      display: flex; justify-content: flex-end; margin-top: 1.5rem;
+    }
+    .btn-next {
+      background: linear-gradient(135deg, var(--accent2), #5a3ef5);
+      border: none; border-radius: 10px;
+      color: #fff; font-family: inherit;
+      font-size: .9rem; font-weight: 700;
+      padding: .75rem 2rem; cursor: pointer;
+      transition: all .2s;
+      box-shadow: 0 4px 16px rgba(124,92,252,.3);
+    }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(124,92,252,.5); }
+
+    /* Dot tracker */
+    .dot-tracker {
+      display: flex; flex-wrap: wrap; gap: .35rem;
+      justify-content: center; max-width: 780px;
+    }
+    .q-dot {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: .72rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray); cursor: default; transition: all .2s;
+    }
+    .q-dot.current { border-color: var(--accent2); color: var(--accent2); }
+    .q-dot.answered-correct { background: rgba(0,212,122,.2); border-color: var(--accent); color: var(--accent); }
+    .q-dot.answered-wrong   { background: rgba(255,71,87,.2);  border-color: var(--danger); color: var(--danger); }
+
+    /* ═══════════════════════════════════════
+       RESULTS SCREEN
+    ═══════════════════════════════════════ */
+    #screen-results {
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      gap: 1.5rem;
+    }
+
+    .score-hero {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 2.5rem 3rem;
+      box-shadow: var(--shadow);
+      max-width: 520px; width: 100%;
+    }
+    .score-ring {
+      width: 140px; height: 140px; margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 2.8rem; font-weight: 900;
+      position: relative;
+    }
+    .score-ring::before {
+      content: '';
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      padding: 4px;
+      background: conic-gradient(var(--accent) var(--pct, 0%), var(--border) 0%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .score-pct { font-size: .85rem; font-weight: 500; color: var(--gray); }
+    .score-label { font-size: 1.4rem; font-weight: 800; margin-bottom: .25rem; }
+    .score-sub { font-size: .9rem; color: var(--gray); }
+    .verdict {
+      display: inline-block; margin-top: 1rem;
+      padding: .5rem 1.5rem; border-radius: 50px;
+      font-size: .85rem; font-weight: 700; letter-spacing: .05em;
+    }
+    .verdict.pass { background: rgba(0,212,122,.15); border: 1px solid rgba(0,212,122,.3); color: var(--accent); }
+    .verdict.fail { background: rgba(255,71,87,.15);  border: 1px solid rgba(255,71,87,.3);  color: var(--danger); }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+      max-width: 520px; width: 100%;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.1rem;
+      text-align: center;
+    }
+    .stat-card .val { font-size: 1.8rem; font-weight: 800; }
+    .stat-card .lbl { font-size: .72rem; color: var(--gray); font-weight: 500; margin-top: .1rem; text-transform: uppercase; letter-spacing: .06em; }
+    .stat-card.correct .val { color: var(--accent); }
+    .stat-card.wrong   .val { color: var(--danger); }
+    .stat-card.time    .val { color: var(--info); }
+
+    /* Review list */
+    .review-list {
+      max-width: 780px; width: 100%;
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+    .review-list h3 {
+      font-size: .8rem; font-weight: 600; color: var(--gray);
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .25rem;
+    }
+    .review-item {
+      background: var(--card); border-radius: 14px;
+      border-left: 4px solid var(--border);
+      padding: 1rem 1.25rem;
+      font-size: .88rem; line-height: 1.5;
+    }
+    .review-item.correct-item { border-left-color: var(--accent); }
+    .review-item.wrong-item   { border-left-color: var(--danger); }
+    .review-item .ri-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: .5rem; margin-bottom: .4rem;
+    }
+    .review-item .ri-q { font-weight: 500; color: var(--white); flex: 1; }
+    .review-item .ri-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .review-item .ri-detail { font-size: .8rem; color: var(--gray); }
+    .ri-correct { color: var(--accent); }
+    .ri-wrong   { color: var(--danger); }
+
+    /* Suspicious Report styles */
+    .suspicious-report {
+      max-width: 780px; width: 100%;
+      display: flex; flex-direction: column; gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .suspicious-report h3 {
+      font-size: .8rem; font-weight: 600; color: var(--gray);
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .25rem;
+    }
+    .suspicious-card {
+      background: var(--card); border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+    .suspicious-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem;
+    }
+    .suspicious-title {
+      font-size: 1.1rem; font-weight: 700; color: var(--white);
+    }
+    .suspicious-badge {
+      padding: .25rem .75rem; border-radius: 50px; font-size: .78rem; font-weight: 700;
+    }
+    .suspicious-badge.low { background: rgba(0,212,122,.15); border: 1px solid rgba(0,212,122,.3); color: var(--accent); }
+    .suspicious-badge.medium { background: rgba(255,159,67,.15); border: 1px solid rgba(255,159,67,.3); color: var(--warn); }
+    .suspicious-badge.high { background: rgba(255,71,87,.15); border: 1px solid rgba(255,71,87,.3); color: var(--danger); }
+    .suspicious-list {
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .suspicious-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .6rem .8rem; background: var(--surface); border-radius: 8px;
+      font-size: .85rem; border-left: 3px solid var(--warn);
+    }
+    .suspicious-item.danger-item {
+      border-left-color: var(--danger);
+    }
+    .suspicious-item.warn-item {
+      border-left-color: var(--warn);
+    }
+    .suspicious-item .si-time {
+      color: var(--gray); font-family: monospace; font-size: .8rem; margin-right: .5rem;
+    }
+    .suspicious-item .si-event {
+      font-weight: 500; color: var(--white);
+    }
+    .suspicious-item .si-score {
+      font-weight: 700;
+    }
+    .suspicious-item.danger-item .si-score {
+      color: var(--danger);
+    }
+    .suspicious-item.warn-item .si-score {
+      color: var(--warn);
+    }
+    .suspicious-clean {
+      display: flex; align-items: center; gap: .75rem;
+      background: rgba(0,212,122,.08); border: 1px solid rgba(0,212,122,.2);
+      border-radius: 12px; padding: 1rem 1.25rem;
+      color: #5effa8; font-size: .9rem; font-weight: 500;
+    }
+
+    .btn-retake {
+      background: linear-gradient(135deg, var(--accent2), #5a3ef5);
+      border: none; border-radius: 12px;
+      color: #fff; font-family: inherit;
+      font-size: 1rem; font-weight: 700;
+      padding: .9rem 2.5rem; cursor: pointer;
+      transition: all .25s;
+      box-shadow: 0 4px 20px rgba(124,92,252,.35);
+    }
+    .btn-retake:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,92,252,.5); }
+
+    /* ─── Phone alert banner ─── */
+    .phone-alert {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      background: var(--danger);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center; gap: .75rem;
+      padding: .75rem 1rem;
+      font-size: .95rem; font-weight: 700;
+      transform: translateY(-100%);
+      transition: transform .3s ease;
+    }
+    .phone-alert.show { transform: translateY(0); }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     PHONE ALERT BANNER (top)
+══════════════════════════════════ -->
+<div class="phone-alert" id="phone-alert">
+  🚨 PHONE DETECTED — Proctoring system has logged a violation!
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 1: LANDING
+══════════════════════════════════ -->
+<section class="screen active" id="screen-landing">
+  <div class="logo-badge"><span class="dot"></span> AI Proctored Exam System</div>
+
+  <div style="text-align:center">
+    <h1 class="hero-title">Mock Test<br/>CSE &amp; AIDS</h1>
+    <p class="hero-sub">True/False questions from Computer Science and AI &amp; Data Science subjects. Your session is proctored by AI webcam monitoring.</p>
+  </div>
+
+  <div class="card">
+    <div class="form-group">
+      <label>Student Name</label>
+      <input type="text" id="input-name" placeholder="Enter your full name" />
+    </div>
+
+    <div class="form-group">
+      <label>Select Subject</label>
+    </div>
+    <div class="subject-grid">
+      <div class="subj-btn" data-subject="cse" onclick="selectSubject(this)">
+        <div class="icon">💻</div>
+        <div class="label">CSE</div>
+      </div>
+      <div class="subj-btn" data-subject="aids" onclick="selectSubject(this)">
+        <div class="icon">🤖</div>
+        <div class="label">AIDS / AI</div>
+      </div>
+      <div class="subj-btn" data-subject="mixed" onclick="selectSubject(this)">
+        <div class="icon">🔀</div>
+        <div class="label">Mixed</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="start-btn" onclick="startExam()" disabled>
+      🎓 Start Proctored Exam
+    </button>
+
+    <div class="proctoring-notice">
+      <span class="icon">🔴</span>
+      <span>Your webcam is being monitored by the AI proctoring system. Phone usage, multiple faces, and suspicious head movements will be logged and flagged automatically.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SCREEN 2: EXAM
+══════════════════════════════════ -->
+<section class="screen" id="screen-exam">
+
+  <!-- Header -->
+  <div class="exam-header">
+    <div class="exam-meta">
+      <div class="name" id="hdr-name">Student Name</div>
+      <div class="subject-tag" id="hdr-subject">CSE</div>
+    </div>
+    <div class="timer-box" id="timer-box">
+      <span class="timer-dot">⏱</span>
+      <span id="timer-display">20:00</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span id="prog-label">Question 1 of 20</span>
+      <span id="prog-score">Score: 0</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Question card -->
+  <div class="question-card" id="q-card">
+    <div class="q-meta">
+      <span class="q-num" id="q-num">Q1 / 20</span>
+      <span class="q-tag" id="q-tag">CSE</span>
+    </div>
+    <div class="q-text" id="q-text">Loading question...</div>
+    <div class="tf-buttons">
+      <button class="tf-btn true-btn" id="btn-true" onclick="answer(true)">
+        <span class="tf-icon">✅</span> TRUE
+      </button>
+      <button class="tf-btn false-btn" id="btn-false" onclick="answer(false)">
+        <span class="tf-icon">❌</span> FALSE
+      </button>
+    </div>
+    <div class="feedback-box" id="feedback"></div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">
+        Next →
+      </button>
+    </div>
+  </div>
+
+  <!-- Dot tracker -->
+  <div class="dot-tracker" id="dot-tracker"></div>
+
+</section>
+
+<!-- ══════════════════════════════════
+     SCREEN 3: RESULTS
+══════════════════════════════════ -->
+<section class="screen" id="screen-results">
+
+  <div class="score-hero" id="score-hero">
+    <div class="score-ring" id="score-ring">
+      <div id="score-num" style="color:var(--accent)">0</div>
+      <div class="score-pct" id="score-pct">0%</div>
+    </div>
+    <div class="score-label" id="score-label">Excellent!</div>
+    <div class="score-sub" id="score-sub">You scored X out of Y</div>
+    <div class="verdict" id="verdict">PASS</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card correct">
+      <div class="val" id="res-correct">0</div>
+      <div class="lbl">Correct</div>
+    </div>
+    <div class="stat-card wrong">
+      <div class="val" id="res-wrong">0</div>
+      <div class="lbl">Wrong</div>
+    </div>
+    <div class="stat-card time">
+      <div class="val" id="res-time">--</div>
+      <div class="lbl">Time Used</div>
+    </div>
+  </div>
+
+  <!-- Suspicious Activity Report -->
+  <div class="suspicious-report" id="suspicious-report-section" style="display:none">
+    <h3>📋 Suspicious Activity Report (AI Proctoring)</h3>
+    <div class="suspicious-card">
+      <div class="suspicious-header">
+        <span class="suspicious-title" id="suspicious-title-lbl">Proctoring Assessment</span>
+        <span class="suspicious-badge low" id="suspicious-risk-badge">LOW RISK</span>
+      </div>
+      <div class="suspicious-list" id="suspicious-events-list">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <div class="review-list">
+    <h3>📋 Question Review</h3>
+    <div id="review-container"></div>
+  </div>
+
+  <button class="btn-retake" onclick="retake()">🔄 Retake Test</button>
+
+</section>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  QUESTION BANK
+// ════════════════════════════════════════════════════════
+const QUESTIONS = {
+  cse: [
+    { q: "A binary search tree's inorder traversal always gives elements in sorted (ascending) order.", ans: true, exp: "Inorder traversal (Left → Root → Right) of a BST yields elements in sorted order." },
+    { q: "In TCP, data delivery is guaranteed and packets always arrive in the correct order.", ans: true, exp: "TCP is a connection-oriented protocol that ensures reliable, ordered delivery using acknowledgements and retransmissions." },
+    { q: "The worst-case time complexity of Quicksort is O(n log n).", ans: false, exp: "The worst case of Quicksort is O(n²), which occurs when the pivot is always the smallest or largest element (e.g., sorted array with last element as pivot)." },
+    { q: "A deadlock requires all four Coffman conditions (Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait) to occur simultaneously.", ans: true, exp: "All four Coffman conditions must hold simultaneously for a deadlock to exist." },
+    { q: "SQL is a procedural programming language.", ans: false, exp: "SQL is a declarative language — you describe *what* data you want, not *how* to retrieve it." },
+    { q: "A foreign key can reference the primary key of the same or a different table.", ans: true, exp: "Foreign keys establish referential integrity by pointing to a primary key in the same or another table." },
+    { q: "IPv6 addresses are 128 bits long.", ans: true, exp: "IPv6 uses 128-bit addresses, providing an astronomically larger address space than IPv4's 32 bits." },
+    { q: "A stack data structure follows the FIFO (First In, First Out) order.", ans: false, exp: "A stack follows LIFO (Last In, First Out). FIFO is the behaviour of a Queue." },
+    { q: "Virtual memory allows programs to use more memory than is physically installed in the computer.", ans: true, exp: "Virtual memory uses disk space to simulate RAM, allowing programs to exceed physical RAM limits." },
+    { q: "The OSI reference model has 7 layers.", ans: true, exp: "The 7 OSI layers are: Physical, Data Link, Network, Transport, Session, Presentation, Application." },
+    { q: "In a max-heap, the root node always contains the largest element.", ans: true, exp: "A max-heap property ensures every parent is greater than its children, so the root holds the maximum." },
+    { q: "Paging eliminates external fragmentation completely.", ans: true, exp: "Paging divides memory into fixed-size frames, eliminating external fragmentation (internal fragmentation may still occur)." },
+    { q: "The time complexity of binary search on a sorted array is O(log n).", ans: true, exp: "Binary search halves the search space at each step, giving O(log n) time complexity." },
+    { q: "In a graph, Dijkstra's algorithm works correctly with negative edge weights.", ans: false, exp: "Dijkstra's algorithm assumes non-negative edge weights. For negative weights, Bellman-Ford should be used." },
+    { q: "ACID properties in databases stand for: Atomicity, Consistency, Isolation, Durability.", ans: true, exp: "ACID ensures reliable database transactions: Atomicity, Consistency, Isolation, and Durability." },
+  ],
+  aids: [
+    { q: "A single-layer perceptron can solve the XOR problem.", ans: false, exp: "XOR is not linearly separable. A single perceptron cannot solve it; a multi-layer network (MLP) is required." },
+    { q: "Overfitting occurs when a model performs well on training data but poorly on unseen test data.", ans: true, exp: "Overfitting means the model memorises training data rather than learning general patterns, leading to poor generalisation." },
+    { q: "K-Means clustering is a supervised learning algorithm.", ans: false, exp: "K-Means is an unsupervised learning algorithm — it works without labelled data, finding natural groupings." },
+    { q: "Gradient descent always converges to the global minimum of a loss function.", ans: false, exp: "Gradient descent can get stuck in local minima or saddle points. Global convergence is only guaranteed for convex functions." },
+    { q: "A decision tree is considered a white-box (interpretable) model.", ans: true, exp: "Decision trees are transparent — you can follow the tree's branches to understand how a prediction is made." },
+    { q: "Deep learning models generally require large amounts of labelled training data.", ans: true, exp: "Deep neural networks have millions of parameters and need large datasets to train effectively without overfitting." },
+    { q: "The Turing Test evaluates a machine's ability to exhibit intelligent behaviour indistinguishable from a human.", ans: true, exp: "Proposed by Alan Turing in 1950, the Turing Test checks if a machine can converse in a way that appears human." },
+    { q: "Precision and Recall are always equal for any classifier.", ans: false, exp: "Precision and Recall trade off against each other. They are equal only in specific balanced cases (F1 = harmonic mean)." },
+    { q: "Random Forest is an ensemble learning method based on multiple decision trees.", ans: true, exp: "Random Forest builds many decision trees on random subsets of data and features, then aggregates their outputs." },
+    { q: "Natural Language Processing (NLP) is a subfield of Artificial Intelligence.", ans: true, exp: "NLP focuses on enabling computers to understand and generate human language — a core AI domain." },
+    { q: "In a Convolutional Neural Network (CNN), pooling layers reduce the spatial dimensions of feature maps.", ans: true, exp: "Pooling (max/average) downsamples feature maps, reducing computation and extracting dominant features." },
+    { q: "The term 'epoch' in deep learning refers to a single forward pass of one data sample.", ans: false, exp: "An epoch is one complete pass through the entire training dataset. A single sample pass is called a forward pass." },
+    { q: "Support Vector Machines (SVM) find the hyperplane that maximises the margin between classes.", ans: true, exp: "SVM's objective is to find the decision boundary (hyperplane) that maximises the margin between classes." },
+    { q: "A higher learning rate always leads to better and faster model training.", ans: false, exp: "A learning rate that is too high can cause the model to overshoot the minimum and fail to converge." },
+    { q: "Principal Component Analysis (PCA) is a dimensionality reduction technique.", ans: true, exp: "PCA transforms data into a lower-dimensional space by finding principal components that explain maximum variance." },
+  ],
+};
+
+// Build mixed bank
+QUESTIONS.mixed = shuffle([...QUESTIONS.cse.slice(0,10), ...QUESTIONS.aids.slice(0,10)]);
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let studentName  = '';
+let subject      = '';
+let questions    = [];
+let currentIdx   = 0;
+let score        = 0;
+let userAnswers  = [];   // {answered: bool, correct: bool, userAns: bool}
+let timerSec     = 20 * 60;
+let timerHandle  = null;
+let startTime    = null;
+let phoneAlertTimeout = null;
+
+// ════════════════════════════════════════════════════════
+//  LANDING
+// ════════════════════════════════════════════════════════
+document.getElementById('input-name').addEventListener('input', validateStart);
+
+function selectSubject(el) {
+  document.querySelectorAll('.subj-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  subject = el.dataset.subject;
+  validateStart();
+}
+
+function validateStart() {
+  studentName = document.getElementById('input-name').value.trim();
+  document.getElementById('start-btn').disabled = !(studentName && subject);
+}
+
+function startExam() {
+  questions = shuffle([...QUESTIONS[subject]]).slice(0, 15);
+  userAnswers = questions.map(() => ({ answered: false, correct: false, userAns: null }));
+  currentIdx = 0;
+  score = 0;
+  startTime = Date.now();
+  timerSec  = 20 * 60;
+
+  document.getElementById('hdr-name').textContent = studentName;
+  document.getElementById('hdr-subject').textContent = subject === 'mixed' ? 'CSE + AIDS' : subject.toUpperCase();
+
+  buildDots();
+  showQ(0);
+  startTimer();
+  showScreen('screen-exam');
+}
+
+// ════════════════════════════════════════════════════════
+//  TIMER
+// ════════════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(timerHandle);
+  updateTimerDisplay();
+  timerHandle = setInterval(() => {
+    timerSec--;
+    updateTimerDisplay();
+    const box = document.getElementById('timer-box');
+    if (timerSec <= 60)       box.className = 'timer-box danger';
+    else if (timerSec <= 300) box.className = 'timer-box warn';
+    else                      box.className = 'timer-box';
+    if (timerSec <= 0) { clearInterval(timerHandle); submitExam(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSec / 60).toString().padStart(2,'0');
+  const s = (timerSec % 60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+
+function fmtUsed(ms) {
+  const tot = 20 * 60 - timerSec;
+  const m = Math.floor(tot / 60).toString().padStart(2,'0');
+  const s = (tot % 60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+// ════════════════════════════════════════════════════════
+//  QUESTION DISPLAY
+// ════════════════════════════════════════════════════════
+function showQ(idx) {
+  const q   = questions[idx];
+  const tot = questions.length;
+  const cat = subject === 'mixed' ? guessCategory(q) : subject;
+
+  document.getElementById('q-num').textContent  = `Q${idx+1} / ${tot}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-tag').textContent  = cat.toUpperCase();
+  document.getElementById('q-tag').className    = `q-tag ${cat}`;
+
+  // Progress
+  document.getElementById('prog-label').textContent = `Question ${idx+1} of ${tot}`;
+  document.getElementById('prog-score').textContent  = `Score: ${score}`;
+  document.getElementById('prog-fill').style.width   = `${(idx / tot) * 100}%`;
+
+  // Buttons
+  const bT = document.getElementById('btn-true');
+  const bF = document.getElementById('btn-false');
+  bT.disabled = false; bF.disabled = false;
+  bT.className = 'tf-btn true-btn';
+  bF.className = 'tf-btn false-btn';
+
+  // Hide feedback & next
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Restore if already answered
+  const ua = userAnswers[idx];
+  if (ua.answered) {
+    bT.disabled = true; bF.disabled = true;
+    if (ua.userAns === true)  bT.className += ' selected-true';
+    if (ua.userAns === false) bF.className += ' selected-false';
+    showFeedback(q, ua.correct);
+    document.getElementById('btn-next').style.display = 'block';
+  }
+
+  updateDots();
+}
+
+function guessCategory(q) {
+  const csePart = QUESTIONS.cse.some(cq => cq.q === q.q);
+  return csePart ? 'cse' : 'aids';
+}
+
+// ════════════════════════════════════════════════════════
+//  ANSWER
+// ════════════════════════════════════════════════════════
+function answer(val) {
+  const q  = questions[currentIdx];
+  const ua = userAnswers[currentIdx];
+  if (ua.answered) return;
+
+  ua.answered = true;
+  ua.userAns  = val;
+  ua.correct  = (val === q.ans);
+  if (ua.correct) score++;
+
+  const bT = document.getElementById('btn-true');
+  const bF = document.getElementById('btn-false');
+  bT.disabled = true; bF.disabled = true;
+
+  if (val === true)  bT.className += ' selected-true';
+  if (val === false) bF.className += ' selected-false';
+
+  showFeedback(q, ua.correct);
+  updateDots();
+
+  document.getElementById('prog-score').textContent = `Score: ${score}`;
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function showFeedback(q, correct) {
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = `feedback-box ${correct ? 'correct' : 'wrong'}`;
+  const icon = correct ? '✅' : '❌';
+  const ansText = q.ans ? 'TRUE' : 'FALSE';
+  fb.innerHTML = `<span class="feedback-icon">${icon}</span> <strong>${correct ? 'Correct!' : `Wrong — Answer is ${ansText}`}</strong><br/>${q.exp}`;
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function nextQuestion() {
+  if (currentIdx < questions.length - 1) {
+    currentIdx++;
+    // re-animate card
+    const card = document.getElementById('q-card');
+    card.style.animation = 'none';
+    requestAnimationFrame(() => { card.style.animation = ''; showQ(currentIdx); });
+  } else {
+    submitExam();
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  SUBMIT / RESULTS
+// ════════════════════════════════════════════════════════
+async function submitExam() {
+  clearInterval(timerHandle);
+  const tot   = questions.length;
+  const pct   = Math.round((score / tot) * 100);
+  const pass  = pct >= 50;
+  const used  = fmtUsed();
+
+  // Score ring CSS variable
+  document.getElementById('score-ring').style.setProperty('--pct', `${pct}%`);
+
+  document.getElementById('score-num').textContent  = score;
+  document.getElementById('score-pct').textContent  = `${pct}%`;
+  document.getElementById('score-label').textContent = pass
+    ? (pct === 100 ? '🏆 Perfect Score!' : pct >= 80 ? '🎉 Excellent!' : '👍 Good Job!')
+    : (pct >= 35 ? '📚 Keep Practising' : '⚠ Needs Improvement');
+  document.getElementById('score-sub').textContent = `You scored ${score} out of ${tot}`;
+
+  const verd = document.getElementById('verdict');
+  verd.textContent = pass ? '✅ PASSED' : '❌ FAILED';
+  verd.className   = `verdict ${pass ? 'pass' : 'fail'}`;
+
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent   = tot - score;
+  document.getElementById('res-time').textContent    = used;
+
+  // Review
+  const container = document.getElementById('review-container');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const ua  = userAnswers[i];
+    const ok  = ua.correct;
+    const div = document.createElement('div');
+    div.className = `review-item ${ok ? 'correct-item' : 'wrong-item'}`;
+    const userAnsText    = ua.userAns === null ? 'Not answered' : ua.userAns ? 'TRUE' : 'FALSE';
+    const correctAnsText = q.ans ? 'TRUE' : 'FALSE';
+    div.innerHTML = `
+      <div class="ri-header">
+        <div class="ri-q">Q${i+1}. ${q.q}</div>
+        <div class="ri-icon">${ok ? '✅' : '❌'}</div>
+      </div>
+      <div class="ri-detail">
+        Your answer: <span class="${ok ? 'ri-correct' : 'ri-wrong'}">${userAnsText}</span>
+        &nbsp;|&nbsp; Correct: <span class="ri-correct">${correctAnsText}</span>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  // Fetch proctoring data and stop proctoring
+  try {
+    const response = await fetch('http://localhost:8888/status');
+    if (response.ok) {
+      const data = await response.json();
+      renderProctoringReport(data);
+    }
+  } catch (err) {
+    console.warn("AI Proctoring server not reachable. Running in standalone mode.");
+    document.getElementById('suspicious-report-section').style.display = 'none';
+  }
+
+  // Trigger stop endpoint to shutdown Python proctoring webcam window
+  try {
+    await fetch('http://localhost:8888/stop');
+  } catch (err) {
+    console.warn("Could not send stop signal to proctoring server.");
+  }
+
+  showScreen('screen-results');
+}
+
+function renderProctoringReport(data) {
+  const reportSection = document.getElementById('suspicious-report-section');
+  const badge = document.getElementById('suspicious-risk-badge');
+  const list = document.getElementById('suspicious-events-list');
+  const title = document.getElementById('suspicious-title-lbl');
+
+  reportSection.style.display = 'flex';
+  list.innerHTML = '';
+
+  const score = data.suspicion_score || 0;
+  title.innerHTML = `AI Proctoring Assessment &nbsp;|&nbsp; Attention: <strong>${Math.round(data.attn_pct)}%</strong>`;
+
+  // Determine risk level based on suspicion score
+  let riskClass = 'low';
+  let riskLabel = 'LOW RISK';
+  if (score > 150) {
+    riskClass = 'high';
+    riskLabel = 'CRITICAL RISK';
+  } else if (score > 100) {
+    riskClass = 'high';
+    riskLabel = 'HIGH RISK';
+  } else if (score > 50) {
+    riskClass = 'medium';
+    riskLabel = 'MEDIUM RISK';
+  }
+
+  badge.className = `suspicious-badge ${riskClass}`;
+  badge.textContent = riskLabel;
+
+  const logs = data.event_log || [];
+  if (logs.length === 0) {
+    list.innerHTML = `
+      <div class="suspicious-clean">
+        <span>🛡️</span>
+        <span>Excellent! No suspicious activities were detected during the exam session.</span>
+      </div>`;
+  } else {
+    // logs is a list of [ts, event, score, suspicion_score]
+    logs.forEach(log => {
+      const ts = log[0];
+      const event = log[1];
+      const delta = log[2];
+
+      const item = document.createElement('div');
+      const isDanger = delta >= 20;
+      item.className = `suspicious-item ${isDanger ? 'danger-item' : 'warn-item'}`;
+
+      item.innerHTML = `
+        <div>
+          <span class="si-time">[${ts}]</span>
+          <span class="si-event">${event}</span>
+        </div>
+        <span class="si-score">+${delta} pts</span>
+      `;
+      list.appendChild(item);
+    });
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  DOT TRACKER
+// ════════════════════════════════════════════════════════
+function buildDots() {
+  const container = document.getElementById('dot-tracker');
+  container.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot';
+    d.id = `dot-${i}`;
+    d.textContent = i + 1;
+    container.appendChild(d);
+  });
+}
+
+function updateDots() {
+  questions.forEach((_, i) => {
+    const d  = document.getElementById(`dot-${i}`);
+    const ua = userAnswers[i];
+    d.className = 'q-dot';
+    if (i === currentIdx) d.classList.add('current');
+    else if (ua.answered) d.classList.add(ua.correct ? 'answered-correct' : 'answered-wrong');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//  RETAKE
+// ════════════════════════════════════════════════════════
+function retake() {
+  subject = '';
+  document.querySelectorAll('.subj-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('start-btn').disabled = true;
+  showScreen('screen-landing');
+}
+
+// ════════════════════════════════════════════════════════
+//  PHONE ALERT  (triggered via URL param for demo / proctoring integration)
+// ════════════════════════════════════════════════════════
+function triggerPhoneAlert() {
+  const el = document.getElementById('phone-alert');
+  el.classList.add('show');
+  clearTimeout(phoneAlertTimeout);
+  phoneAlertTimeout = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+// Check query param (proctoring.py can call this via system notification or URL)
+if (new URLSearchParams(location.search).get('phone') === '1') {
+  setTimeout(triggerPhoneAlert, 800);
+}
+
+// ════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
